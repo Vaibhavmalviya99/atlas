@@ -1,5 +1,6 @@
-"""Catalog, questions, and DuckDB SQL."""
+"""Catalog, questions, DuckDB SQL, and saved results."""
 
+from grizzly.cache import ResultCache
 from grizzly.cachekey import cache_key
 from grizzly.catalog import Catalog, load_catalog
 from grizzly.compile import compile_query
@@ -26,6 +27,7 @@ __all__ = [
     "QueryObject",
     "QueryResult",
     "QueryValidationError",
+    "ResultCache",
     "TimeRange",
     "cache_key",
     "compile_query",
