@@ -1,10 +1,11 @@
 [project]
 name = "grizzly"
 version = "0.1.0"
-description = "Ask questions against a YAML catalog of metrics and get DuckDB SQL."
+description = "Ask questions against a YAML catalog of metrics and run them on DuckDB."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "duckdb>=1.1",
     "pyyaml>=6",
 ]
 
@@ -22,3 +23,4 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]

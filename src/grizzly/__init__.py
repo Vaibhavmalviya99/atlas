@@ -1,9 +1,10 @@
-"""Catalog, questions, cache keys, and DuckDB SQL."""
+"""Catalog, questions, and DuckDB SQL."""
 
 from grizzly.cachekey import cache_key
 from grizzly.catalog import Catalog, load_catalog
 from grizzly.compile import compile_query
 from grizzly.errors import CatalogError, GrainError, GrizzlyError, QueryValidationError
+from grizzly.execute import QueryResult, execute_query
 from grizzly.query import (
     Filter,
     OrderBy,
@@ -23,10 +24,12 @@ __all__ = [
     "GrainError",
     "OrderBy",
     "QueryObject",
+    "QueryResult",
     "QueryValidationError",
     "TimeRange",
     "cache_key",
     "compile_query",
+    "execute_query",
     "load_catalog",
     "query_from_dict",
     "validate_query",
