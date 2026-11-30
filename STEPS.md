@@ -24,19 +24,35 @@ Files: `src/grizzly/compile.py`, `tests/test_compile.py`.
 
 ## 3. Run the SQL
 
-Run the statement on DuckDB against a small shop database in the repo. Return the SQL, the catalog version, the row count, and how long it took. TPC-H can be a separate bench script. It is not part of the tests.
+Done.
+
+Run the statement on DuckDB against `examples/shop.sql`. Return the SQL, the catalog version, the row count, and how long it took. TPC-H is not part of the tests.
+
+Files: `src/grizzly/execute.py`, `examples/shop.sql`, `tests/test_execute.py`.
 
 ## 4. Cache the result
 
+Done.
+
 Save that result under the cache key. The same question a second time does not scan again. The result says whether it was cached. Grouping stays in DuckDB.
+
+Files: `src/grizzly/cache.py`, `tests/test_cache.py`.
 
 ## 5. Page
 
-One local process. Pick metrics, dimensions, a time range, and filters. Show the number, the SQL, and four charts: a single number, a time series, a breakdown, and a table.
+Done.
+
+One local process, `uv run grizzly`. Pick metrics, a time range, and filters. Show a single number, a time series, a breakdown, or a table, and show the SQL under it.
+
+Files: `src/grizzly/web/`, `tests/test_page.py`.
 
 ## 6. Asking from code
 
+Done.
+
 `list_metrics`, `list_dimensions`, `ask`, and `explain`. `ask` builds a question and returns the cached result. None of these return a database connection or take a raw SQL string.
+
+Files: `src/grizzly/ask.py`, `tests/test_ask.py`.
 
 ## Not in this project
 

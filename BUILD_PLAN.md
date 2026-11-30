@@ -6,14 +6,7 @@ Superset is the project this is modeled on. Grizzly is smaller: a YAML catalog, 
 
 ## Done
 
-The catalog, the question, the cache key, and SQL compilation. The statement is not run yet.
-
-## Still to do
-
-- Run the SQL on DuckDB against a small shop database in the repo.
-- Cache the result under the key that already exists.
-- A page with one number, a time series, a breakdown, a table, and the SQL.
-- `list_metrics`, `list_dimensions`, `ask`, and `explain`. `ask` returns the cached result. No raw SQL and no connection.
+The catalog, the question, the cache key, SQL compilation, DuckDB execution, the result cache, the page, and `ask`. The shop rows are in `examples/shop.sql`.
 
 ## Rules
 
@@ -27,14 +20,16 @@ The catalog, the question, the cache key, and SQL compilation. The statement is 
 
 ```
 examples/shop.yaml
+examples/shop.sql
 src/grizzly/
   catalog.py
   query.py
   cachekey.py
   errors.py
   compile.py
-  execute.py    not written
-  cache.py      not written
-  web/          not written
-  agent.py      not written
+  execute.py
+  cache.py
+  ask.py
+  web/
+tests/
 ```
