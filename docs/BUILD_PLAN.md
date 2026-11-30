@@ -1,6 +1,6 @@
 # Grizzly
 
-How the pieces fit. The order of work is in [`STEPS.md`](STEPS.md). The reading that led here is in [`docs/data-analyst-research-learnings.md`](docs/data-analyst-research-learnings.md).
+How the pieces fit. The order of work is in [`STEPS.md`](STEPS.md). The reading that led here is in [`data-analyst-research-learnings.md`](data-analyst-research-learnings.md).
 
 Superset is the project this is modeled on. Grizzly is smaller: a YAML catalog, a question, DuckDB SQL, a result cache, a page, and a way to ask that question without a database connection. No chart plugin system, no Celery, no long list of warehouses.
 

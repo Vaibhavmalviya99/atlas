@@ -1,6 +1,6 @@
 # Build order
 
-Six parts, each in its own commit. The notes from reading Superset and the other tools are in [`docs/data-analyst-research-learnings.md`](docs/data-analyst-research-learnings.md).
+Six parts, each in its own commit. The notes from reading Superset and the other tools are in [`data-analyst-research-learnings.md`](data-analyst-research-learnings.md).
 
 ## 1. Catalog and questions
 
