@@ -1,0 +1,63 @@
+name: shop
+version: 1
+tables:
+  - name: orders
+    primary_key: order_id
+    description: One row per order.
+  - name: customers
+    primary_key: customer_id
+    description: The customer who placed the order.
+dimensions:
+  - name: order_date
+    table: orders
+    expression: orders.order_date
+    description: When the order was placed.
+    time_grains: [day, week, month]
+  - name: segment
+    table: customers
+    expression: customers.segment
+    description: Customer market segment.
+    synonyms: [market segment, customer segment]
+  - name: nation
+    table: customers
+    expression: customers.nation
+    description: Customer country.
+    synonyms: [country]
+  - name: status
+    table: orders
+    expression: orders.status
+    description: Order status.
+metrics:
+  - name: revenue
+    expression: sum(orders.amount * (1 - orders.discount))
+    description: Discounted order revenue.
+    format: currency
+    synonyms: [sales, turnover]
+    grain: [order_date, segment, nation, status]
+  - name: order_count
+    expression: count(distinct orders.order_id)
+    description: Number of orders.
+    format: integer
+    synonyms: [orders]
+    grain: [order_date, segment, nation, status]
+  - name: avg_order_value
+    expression: sum(orders.amount * (1 - orders.discount)) / nullif(count(distinct orders.order_id), 0)
+    description: Revenue per order.
+    format: currency
+    synonyms: [aov]
+    grain: [order_date, segment]
+  - name: discount_rate
+    expression: sum(orders.amount * orders.discount) / nullif(sum(orders.amount), 0)
+    description: Discount as a share of list revenue.
+    format: percent
+    synonyms: [discount]
+    grain: [order_date, segment, nation, status]
+joins:
+  - left: orders
+    right: customers
+    sql: orders.customer_id = customers.customer_id
+    relationship: many_to_one
+policies:
+  - name: tenant
+    predicate: customers.tenant_id = :tenant_id
+    description: Each request sees one tenant.
