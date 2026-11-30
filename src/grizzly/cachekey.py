@@ -14,8 +14,8 @@ import hashlib
 import json
 from typing import Any
 
-from atlas.catalog import Catalog
-from atlas.query import LIST_OPERATORS, QueryObject, TimeRange, validate_query
+from grizzly.catalog import Catalog
+from grizzly.query import LIST_OPERATORS, QueryObject, TimeRange, validate_query
 
 
 def cache_key(query: QueryObject, catalog: Catalog) -> str:

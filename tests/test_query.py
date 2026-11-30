@@ -2,9 +2,9 @@ from pathlib import Path
 
 import pytest
 
-from atlas import load_catalog
-from atlas.errors import GrainError, QueryValidationError
-from atlas.query import Filter, OrderBy, QueryObject, TimeRange, query_from_dict, validate_query
+from grizzly import load_catalog
+from grizzly.errors import GrainError, QueryValidationError
+from grizzly.query import Filter, OrderBy, QueryObject, TimeRange, query_from_dict, validate_query
 
 SHOP = Path(__file__).resolve().parents[1] / "examples" / "shop.yaml"
 

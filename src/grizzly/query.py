@@ -7,8 +7,8 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from atlas.catalog import Catalog
-from atlas.errors import CatalogError, GrainError, QueryValidationError
+from grizzly.catalog import Catalog
+from grizzly.errors import CatalogError, GrainError, QueryValidationError
 
 QUERY_VERSION = 1
 MAX_ROW_LIMIT = 10_000

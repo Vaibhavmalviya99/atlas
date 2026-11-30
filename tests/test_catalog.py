@@ -3,8 +3,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from atlas.catalog import Catalog, load_catalog
-from atlas.errors import CatalogError
+from grizzly.catalog import Catalog, load_catalog
+from grizzly.errors import CatalogError
 
 SHOP = Path(__file__).resolve().parents[1] / "examples" / "shop.yaml"
 

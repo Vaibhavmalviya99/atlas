@@ -1,8 +1,8 @@
-# Atlas
+# Grizzly
 
-Atlas is a semantic-layer data analyst, one notch under a platform like Apache Superset.
+Grizzly is a semantic-layer data analyst, one notch under a platform like Apache Superset.
 
-An analyst writes metrics down once. A question names those metrics. Atlas checks the grain, and later steps compile SQL, run it in DuckDB, and show the SQL next to the number. An agent, when it arrives, fills the same question. It does not get its own connection to the data.
+An analyst writes metrics down once. A question names those metrics. Grizzly checks the grain, and later steps compile SQL, run it in DuckDB, and show the SQL next to the number. An agent, when it arrives, fills the same question. It does not get its own connection to the data.
 
 The research behind those choices is in [`docs/data-analyst-research-learnings.md`](docs/data-analyst-research-learnings.md). The commit sequence is in [`STEPS.md`](STEPS.md). [`BUILD_PLAN.md`](BUILD_PLAN.md) is the same plan with the design notes.
 
@@ -20,8 +20,8 @@ uv run pytest
 `examples/shop.yaml` is a shop catalog: orders, customers, four metrics, and one tenant policy.
 
 ```python
-from atlas import cache_key, load_catalog
-from atlas.query import QueryObject, TimeRange
+from grizzly import cache_key, load_catalog
+from grizzly.query import QueryObject, TimeRange
 
 catalog = load_catalog("examples/shop.yaml")
 question = QueryObject(

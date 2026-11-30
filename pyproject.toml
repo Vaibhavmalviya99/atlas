@@ -1,5 +1,5 @@
 [project]
-name = "atlas"
+name = "grizzly"
 version = "0.1.0"
 description = "A semantic-layer data analyst, one notch under a full BI platform."
 readme = "README.md"

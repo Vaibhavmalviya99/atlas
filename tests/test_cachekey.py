@@ -3,10 +3,10 @@ from pathlib import Path
 import pytest
 from dataclasses import replace
 
-from atlas import cache_key, load_catalog
-from atlas.catalog import Catalog
-from atlas.errors import GrainError
-from atlas.query import Filter, QueryObject, TimeRange
+from grizzly import cache_key, load_catalog
+from grizzly.catalog import Catalog
+from grizzly.errors import GrainError
+from grizzly.query import Filter, QueryObject, TimeRange
 
 SHOP = Path(__file__).resolve().parents[1] / "examples" / "shop.yaml"
 

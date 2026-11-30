@@ -11,7 +11,7 @@ from typing import Any
 
 import yaml
 
-from atlas.errors import CatalogError
+from grizzly.errors import CatalogError
 
 FORMATS = frozenset({"number", "integer", "currency", "percent"})
 RELATIONSHIPS = frozenset({"many_to_one", "one_to_many", "one_to_one"})

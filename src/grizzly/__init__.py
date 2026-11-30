@@ -1,13 +1,13 @@
-"""Atlas domain kernel.
+"""Grizzly domain kernel.
 
 Step 1 exposes the catalog, the versioned question, and cache identity.
 Compilation and execution arrive in later steps.
 """
 
-from atlas.cachekey import cache_key
-from atlas.catalog import Catalog, load_catalog
-from atlas.errors import AtlasError, CatalogError, GrainError, QueryValidationError
-from atlas.query import (
+from grizzly.cachekey import cache_key
+from grizzly.catalog import Catalog, load_catalog
+from grizzly.errors import CatalogError, GrainError, GrizzlyError, QueryValidationError
+from grizzly.query import (
     Filter,
     OrderBy,
     QueryObject,
@@ -19,7 +19,7 @@ from atlas.query import (
 __version__ = "0.1.0"
 
 __all__ = [
-    "AtlasError",
+    "GrizzlyError",
     "Catalog",
     "CatalogError",
     "Filter",

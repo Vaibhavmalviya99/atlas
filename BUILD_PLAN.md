@@ -1,6 +1,6 @@
-# Atlas build plan
+# Grizzly build plan
 
-Atlas is the analyst product described in [`docs/data-analyst-research-learnings.md`](docs/data-analyst-research-learnings.md). Superset is the teacher. Atlas is one notch under it: a semantic catalog, a versioned question, DuckDB, a result cache, a small chart page, and an agent that can only fill the question. There is no chart-plugin gallery, no Celery fleet, and no warehouse dialect matrix.
+Grizzly is the analyst product described in [`docs/data-analyst-research-learnings.md`](docs/data-analyst-research-learnings.md). Superset is the teacher. Grizzly is one notch under it: a semantic catalog, a versioned question, DuckDB, a result cache, a small chart page, and an agent that can only fill the question. There is no chart-plugin gallery, no Celery fleet, and no warehouse dialect matrix.
 
 The commit-by-commit sequence is [`STEPS.md`](STEPS.md). The next step starts only after you commit the current one and say to move forward.
 
@@ -48,10 +48,10 @@ Tools are `list_metrics`, `list_dimensions`, `ask`, and `explain`. `ask` builds 
 ## Layout
 
 ```
-atlas/
+grizzly/
   BUILD_PLAN.md
   examples/shop.yaml
-  src/atlas/
+  src/grizzly/
     catalog.py      step 1
     query.py        step 1
     cachekey.py     step 1

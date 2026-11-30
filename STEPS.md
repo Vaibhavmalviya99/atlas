@@ -1,6 +1,6 @@
-# Atlas steps
+# Grizzly steps
 
-This is the sequence for building Atlas. There are 6 steps. Nothing past step 6 is in scope.
+This is the sequence for building Grizzly. There are 6 steps. Nothing past step 6 is in scope.
 
 How we work:
 
@@ -19,7 +19,7 @@ A question is a versioned object that names metrics and dimensions from a YAML c
 
 No SQL is compiled or executed in this step.
 
-Files: `src/atlas/catalog.py`, `src/atlas/query.py`, `src/atlas/cachekey.py`, `src/atlas/errors.py`, `examples/shop.yaml`, `tests/`.
+Files: `src/grizzly/catalog.py`, `src/grizzly/query.py`, `src/grizzly/cachekey.py`, `src/grizzly/errors.py`, `examples/shop.yaml`, `tests/`.
 
 ## Step 2 — SQL compiler
 
@@ -45,4 +45,4 @@ Four tools: `list_metrics`, `list_dimensions`, `ask`, and `explain`. `ask` build
 
 ## Left out
 
-Chart plugin galleries, scheduled reports, a Celery fleet, accounts, and a matrix of warehouse dialects. Those are what make a full BI platform. Atlas stays one notch under that.
+Chart plugin galleries, scheduled reports, a Celery fleet, accounts, and a matrix of warehouse dialects. Those are what make a full BI platform. Grizzly stays one notch under that.
