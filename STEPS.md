@@ -54,6 +54,14 @@ Done.
 
 Files: `src/grizzly/ask.py`, `tests/test_ask.py`.
 
+## 7. Fixed dates on the page
+
+Done.
+
+The page can ask for a start and an end date. Those dates are written into the SQL, and the end date is not included. A relative range such as the last 30 days still uses `current_date`.
+
+Files: `src/grizzly/web/`, `tests/test_page.py`.
+
 ## Not in this project
 
 Chart plugins, scheduled reports, Celery workers, accounts, and a dialect for every warehouse.

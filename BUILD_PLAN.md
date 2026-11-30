@@ -6,7 +6,7 @@ Superset is the project this is modeled on. Grizzly is smaller: a YAML catalog, 
 
 ## Done
 
-The catalog, the question, the cache key, SQL compilation, DuckDB execution, the result cache, the page, and `ask`. The shop rows are in `examples/shop.sql`.
+The catalog, the question, the cache key, SQL compilation, DuckDB execution, the result cache, the page, and `ask`. The page accepts a relative range or a fixed start and end. The shop rows are in `examples/shop.sql`.
 
 ## Rules
 

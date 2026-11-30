@@ -32,7 +32,7 @@ uv run pytest
 uv run grizzly
 ```
 
-The page is at http://127.0.0.1:8765. It opens on the shop example. The tenant box starts at `acme`. For that tenant, the last 30 days add up to 290 across 3 orders. The SQL is on the page under the numbers.
+The page is at http://127.0.0.1:8765. It opens on the shop example. The tenant box starts at `acme`. For that tenant, the last 30 days add up to 290 across 3 orders. The SQL is on the page under the numbers. Time can be a relative range, or a fixed From and To. To is not included.
 
 ## Example
 

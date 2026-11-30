@@ -15,7 +15,10 @@ from grizzly.query import OPERATORS, RELATIVE_RANGES
 class Form:
     view: str = "number"
     metrics: tuple[str, ...] = ("revenue", "order_count")
+    range_mode: str = "relative"
     range_name: str = "last_30_days"
+    start: str = ""
+    end: str = ""
     tenant: str = "acme"
     grain: str = "month"
     breakdown: str = "segment"
@@ -37,6 +40,11 @@ _RANGES = (
     ("current_year", "This year"),
     ("previous_month", "Previous month"),
     ("previous_year", "Previous year"),
+)
+
+_MODES = (
+    ("relative", "Relative"),
+    ("absolute", "Fixed dates"),
 )
 
 _VIEWS = (
@@ -110,7 +118,13 @@ def _form(catalog: Catalog, form: Form, grains: tuple[str, ...]) -> str:
             '<form method="get">',
             _select("view", "Show", _VIEWS, form.view),
             "<fieldset><legend>Metrics</legend>" + " ".join(metrics) + "</fieldset>",
-            _select("range", "Time range", _RANGES, form.range_name),
+            "<fieldset><legend>Time</legend>",
+            _select("range_mode", "Kind", _MODES, form.range_mode),
+            _select("range", "Relative range", _RANGES, form.range_name),
+            _labeled("start", "From", form.start, "date"),
+            _labeled("end", "To", form.end, "date"),
+            "<p>Fixed dates use From and To. To is not included.</p>",
+            "</fieldset>",
             _labeled("tenant", "Tenant", form.tenant),
             _select("grain", "Time grain", tuple((grain, grain) for grain in grains), form.grain),
             _select(
@@ -210,10 +224,10 @@ def _option(value: str, text: str, selected: str) -> str:
     return f'<option value="{escape(value)}"{mark}>{escape(text)}</option>'
 
 
-def _labeled(name: str, label: str, value: str) -> str:
+def _labeled(name: str, label: str, value: str, kind: str = "text") -> str:
     return (
         f'<label>{escape(label)} '
-        f'<input name="{escape(name)}" value="{escape(value)}"></label>'
+        f'<input type="{escape(kind)}" name="{escape(name)}" value="{escape(value)}"></label>'
     )
 
 

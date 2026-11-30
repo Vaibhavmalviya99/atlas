@@ -53,7 +53,10 @@ def parse_form(query: str) -> Form:
     return Form(
         view=one("view", "number"),
         metrics=tuple(parsed.get("metric", ())),
+        range_mode=one("range_mode", "relative"),
         range_name=one("range", "last_30_days"),
+        start=one("start"),
+        end=one("end"),
         tenant=one("tenant", "acme"),
         grain=one("grain", "month"),
         breakdown=one("breakdown", "segment"),
@@ -76,11 +79,7 @@ def question_from_form(form: Form) -> QueryObject:
         "version": 1,
         "metrics": form.metrics,
         "filters": filters,
-        "time_range": TimeRange(
-            dimension="order_date",
-            mode="relative",
-            expression=form.range_name,
-        ),
+        "time_range": _time_range(form),
         "extras": (("tenant_id", form.tenant),),
         "limit": limit,
         "force": form.force,
@@ -160,6 +159,22 @@ def main() -> None:
         print()
     finally:
         server.server_close()
+
+
+def _time_range(form: Form) -> TimeRange:
+    if form.range_mode == "relative":
+        return TimeRange(
+            dimension="order_date",
+            mode="relative",
+            expression=form.range_name,
+        )
+    if form.range_mode != "absolute":
+        raise GrizzlyError(f"Unknown time range '{form.range_mode}'.")
+    start = form.start.strip()
+    end = form.end.strip()
+    if not start or not end:
+        raise GrizzlyError("A fixed range needs a start and an end.")
+    return TimeRange(dimension="order_date", mode="absolute", start=start, end=end)
 
 
 def _filters(form: Form) -> tuple[Filter, ...]:

@@ -1,5 +1,6 @@
 import re
 import threading
+from datetime import date, timedelta
 from decimal import Decimal
 from urllib.error import HTTPError
 from urllib.parse import urlencode
@@ -122,6 +123,56 @@ def test_page_shows_each_view_the_sql_and_a_bad_group() -> None:
         )
         assert status == 400
         assert "outside the grain" in refused
+    finally:
+        _stop(server)
+
+
+def test_fixed_dates_change_the_rows_and_the_sql() -> None:
+    today = date.today()
+    recent_start = (today - timedelta(days=10)).isoformat()
+    recent_end = (today + timedelta(days=1)).isoformat()
+    older_start = (today - timedelta(days=50)).isoformat()
+    older_end = (today - timedelta(days=30)).isoformat()
+    server = _start()
+    try:
+        status, recent = _get(
+            server,
+            view="number",
+            metric="revenue",
+            range_mode="absolute",
+            start=recent_start,
+            end=recent_end,
+            tenant="acme",
+        )
+        assert status == 200
+        assert _column(recent, "revenue") == [Decimal("290")]
+        assert recent_start in recent
+        assert recent_end in recent
+        assert "current_date" not in recent
+
+        status, older = _get(
+            server,
+            view="number",
+            metric="revenue",
+            range_mode="absolute",
+            start=older_start,
+            end=older_end,
+            tenant="acme",
+        )
+        assert status == 200
+        assert _column(older, "revenue") == [Decimal("80")]
+        assert "ran now" in older
+
+        status, missing = _get(
+            server,
+            view="number",
+            metric="revenue",
+            range_mode="absolute",
+            start=recent_start,
+            tenant="acme",
+        )
+        assert status == 400
+        assert "start and an end" in missing
     finally:
         _stop(server)
 
