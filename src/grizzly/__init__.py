@@ -1,5 +1,6 @@
-"""Catalog, questions, DuckDB SQL, and saved results."""
+"""Catalog, questions, DuckDB SQL, and results."""
 
+from grizzly.ask import ask, explain, list_dimensions, list_metrics
 from grizzly.cache import ResultCache
 from grizzly.cachekey import cache_key
 from grizzly.catalog import Catalog, load_catalog
@@ -29,9 +30,13 @@ __all__ = [
     "QueryValidationError",
     "ResultCache",
     "TimeRange",
+    "ask",
     "cache_key",
     "compile_query",
     "execute_query",
+    "explain",
+    "list_dimensions",
+    "list_metrics",
     "load_catalog",
     "query_from_dict",
     "validate_query",
