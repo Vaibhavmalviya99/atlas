@@ -2,11 +2,11 @@
 
 Grizzly is the analyst product described in [`docs/data-analyst-research-learnings.md`](docs/data-analyst-research-learnings.md). Superset is the teacher. Grizzly is one notch under it: a semantic catalog, a versioned question, DuckDB, a result cache, a small chart page, and an agent that can only fill the question. There is no chart-plugin gallery, no Celery fleet, and no warehouse dialect matrix.
 
-The commit-by-commit sequence is [`STEPS.md`](STEPS.md). The next step starts only after you commit the current one and say to move forward.
+The commit-by-commit sequence is [`STEPS.md`](STEPS.md).
 
-## Current step
+## Where the code is
 
-**Step 1 — Domain kernel.** Implemented. Ready to commit. Steps 2–6 are not started.
+The catalog, the question, cache identity, and SQL compilation are written. Running the statement, storing results, the analyst page, and the agent tools are still ahead.
 
 ## Steps
 
@@ -63,4 +63,4 @@ grizzly/
     agent.py        step 6
 ```
 
-Only the step 1 modules exist today. Later files are added in their own step.
+`compile.py` is in the tree with the catalog modules. `execute.py`, `cache.py`, `web/`, and `agent.py` come later.

@@ -2,18 +2,11 @@
 
 This is the sequence for building Grizzly. There are 6 steps. Nothing past step 6 is in scope.
 
-How we work:
-
-1. You commit the current step.
-2. You tell me to move forward.
-3. I implement only the next step.
-4. I stop. I do not start the step after that.
-
 The research note is in [`docs/data-analyst-research-learnings.md`](docs/data-analyst-research-learnings.md).
 
 ## Step 1 — Domain kernel
 
-Already written. This is the commit to make before any later step.
+Written.
 
 A question is a versioned object that names metrics and dimensions from a YAML catalog. The catalog holds tables, dimensions, metrics, joins, and row policies. A metric carries the grain it may be grouped or filtered by. A question with a missing version, an unknown version, or an unknown field is refused, including any field that would turn a row policy off. Group-by, filters, and the time-range dimension must sit inside every selected metric's grain. The cache key is a pure function: a relative time range ignores its resolved dates, absolute dates stay in the key, a forced refresh does not change the key, and an edit to an expression or a policy does.
 
@@ -26,6 +19,8 @@ Files: `src/grizzly/catalog.py`, `src/grizzly/query.py`, `src/grizzly/cachekey.p
 Turn one validated question into one DuckDB statement.
 
 Metric expressions are copied in, so two questions that name `revenue` embed the same expression. Joins come only from catalog relationships the selected members need. Every row policy predicate is appended to the statement. Tests lock the SQL text. They still do not run it.
+
+Written. Files: `src/grizzly/compile.py`, `tests/test_compile.py`.
 
 ## Step 3 — DuckDB execution
 
