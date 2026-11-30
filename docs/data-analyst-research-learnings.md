@@ -25,7 +25,7 @@ Stars below are the analyst-relevant neighbors, grouped by the job they do.
 
 | Repository | Stars | Last push | Job |
 | --- | ---: | --- | --- |
-| apache/superset | 75,748 | 2026-11-30 | Exploration, SQL Lab, charts, dashboards, semantic layer, MCP |
+| apache/superset | 75,748 | 2026-11-30 | Explore data, SQL Lab, charts, dashboards, saved metrics, MCP |
 | metabase/metabase | 50,675 | 2026-11-30 | Self-serve BI for people who do not write SQL |
 | pandas-dev/pandas | 50,671 | 2026-11-30 | Dataframe library. The analyst's in-memory scratchpad |
 | streamlit/streamlit | 46,564 | 2026-11-30 | Python framework for data apps and dashboards |
@@ -37,11 +37,11 @@ Stars below are the analyst-relevant neighbors, grouped by the job they do.
 | sinaptik-ai/pandas-ai | 23,969 | 2025-10-28 | Chat with a dataframe or a database |
 | vanna-ai/vanna | 23,784 | 2026-02-02 | Text-to-SQL by retrieving schema and example queries. Archived 29 March 2026 |
 | eosphoros-ai/DB-GPT | 20,347 | 2026-11-30 | Multi-agent data application framework |
-| Canner/WrenAI | 18,437 | 2026-11-30 | Governed text-to-SQL on an open semantic layer |
+| Canner/WrenAI | 18,437 | 2026-11-30 | Text-to-SQL that has to use a written metric model |
 | dataease/SQLBot | 7,228 | 2026-11-27 | Conversational text-to-SQL with RAG |
-| lightdash/lightdash | 6,261 | 2026-11-30 | BI on top of a dbt semantic layer, with an agent angle |
+| lightdash/lightdash | 6,261 | 2026-11-30 | BI on top of dbt metrics, with a way for a caller to ask |
 
-Two clusters matter for a new product. The first is the classical workbench: Superset, Metabase, Redash, DataEase. The second is the conversational analyst: pandas-ai, Vanna, DB-GPT, WrenAI, SQLBot. Superset is starting to grow into the second cluster. Version 6 added an opt-in MCP service, and the current `master` has a real semantic-layer subsystem (`superset/semantic_layers/`). The conversational repos are an order of magnitude smaller, and the two most starred ones have stalled: pandas-ai has not been pushed since October 2025, and Vanna is archived.
+The neighbors fall into two groups. One is the BI workbench: Superset, Metabase, Redash, DataEase. The other is chat over data: pandas-ai, Vanna, DB-GPT, WrenAI, SQLBot. Superset overlaps the second group a bit. Version 6 added an optional MCP service, and current `master` has `superset/semantic_layers/`. The chat projects are smaller. pandas-ai has not been pushed since October 2025, and Vanna was archived on 29 March 2026.
 
 ## What Superset actually is
 
@@ -52,13 +52,13 @@ From the README and the administrator architecture page, a running Superset is f
 3. **A cache.** Usually Redis. It stores query results so the second load of a chart does not hit the warehouse, and it brokers background jobs.
 4. **A worker and a scheduler.** Usually Celery. Alerts, emailed reports, thumbnail screenshots, and async queries live here.
 
-The warehouse is someone else's database. Superset ships SQLAlchemy dialects for dozens of engines, including PostgreSQL, Snowflake, BigQuery, ClickHouse, and DuckDB. The application is a thin compiler and a chart shell over that engine.
+The warehouse is someone else's database. Superset ships SQLAlchemy dialects for dozens of engines, including PostgreSQL, Snowflake, BigQuery, ClickHouse, and DuckDB. The application compiles SQL and draws the chart. It does not store the warehouse data.
 
-That split is the most important architectural fact in the repository. Superset does not own the scan. It owns the question, the metric, the permission, the cache, and the picture.
+Superset keeps the question, the metric, the permission, the cache, and the chart. The database does the scan.
 
 ## The core, from the source
 
-The path from a click to a number is short and worth copying almost line for line in spirit.
+The path from a click to a number is short.
 
 ### 1. The client builds a query object, not a SQL string
 
@@ -72,7 +72,7 @@ The path from a click to a number is short and worth copying almost line for lin
 
 `QueryContext` wraps one or more of those objects with the datasource, the saved chart, and the result format. A dashboard chart is a list of these contexts. A single chart often issues more than one query: the main series, a total for "percent of total", annotation layers.
 
-Old field names are still accepted (`groupby` became `columns`, `granularity_sqla` became `granularity`). Ten years of saved charts are a constraint. A new project should version this object on day one so it does not accumulate that kind of alias list.
+Old field names are still accepted (`groupby` became `columns`, `granularity_sqla` became `granularity`). Ten years of saved charts depend on that. Putting a version on the question from the start avoids growing the same alias list.
 
 ### 2. The cache key is the logical question
 
@@ -100,9 +100,9 @@ A small Python check of those rules, using the same inclusion logic, passed thre
 - Row-level security filters are rendered into the query. They are not a prompt instruction and they are not a pandas mask after the fact.
 - A "top 10 series" chart runs a prequery, then restricts the main query to those groups.
 
-The result comes back as a pandas `DataFrame`. Post-processing runs on that frame. This is the correct place for pandas: the frame has tens or hundreds of rows, because the warehouse already aggregated.
+The result comes back as a pandas `DataFrame`. Post-processing runs on that frame. The frame is small, tens or hundreds of rows, because the warehouse already aggregated. That is a reasonable place for pandas.
 
-Virtual datasets, certified metrics, and column metadata are the lightweight semantic layer the README describes. Change the metric expression once and every chart that names it recompiles.
+Virtual datasets, certified metrics, and column metadata are the saved definitions the README describes. Change the metric expression once and every chart that names it recompiles.
 
 ### 4. A semantic view is now a sibling of a dataset
 
@@ -110,13 +110,11 @@ Virtual datasets, certified metrics, and column metadata are the lightweight sem
 
 The execution module (`semantic_layers/execution.py`) keeps the provider behind a host-owned policy: who is asking, which install this cache belongs to, and how the provider is allowed to run. The chart code does not learn each vendor's query language.
 
-This is new relative to the original Airbnb-era design, and it is the direction the project is paying for. The dataset-centric model got Superset to 75,000 stars. The semantic model is how they expect agents to ask questions without guessing joins.
+This is newer than the original Airbnb-era design. The dataset model is what got Superset to 75,000 stars. The newer model lets a caller ask for saved metrics without guessing the joins.
 
 ### 5. The agent is a client of the same API
 
-`superset/mcp_service/README.md` exposes dashboards, charts, datasets, and metadata over the Model Context Protocol. An agent creates charts and runs queries by calling Superset. It does not open its own connection to the warehouse and write unrestricted SQL. The same datasets, permissions, and cache apply.
-
-That is the right boundary. The agent is another frontend.
+`superset/mcp_service/README.md` exposes dashboards, charts, datasets, and metadata over the Model Context Protocol. A caller creates charts and runs queries through Superset. It does not open its own warehouse connection or send unrestricted SQL. The same datasets, permissions, and cache apply.
 
 ### What the core is, in one pass
 
@@ -132,7 +130,7 @@ chart form
               -> JSON for the chart
 ```
 
-Security, dialect differences, and cache identity sit in the compiler. The expensive work sits in the engine. The chart never sees the fact table.
+Permissions, dialect differences, and the cache key are decided while the SQL is built. The database does the heavy scan. The chart gets aggregated rows, not the fact table.
 
 ## How the other cores differ
 
@@ -141,19 +139,19 @@ These are the designs worth setting next to Superset. Superset was read from sou
 | Project | Core bet | What an answer is |
 | --- | --- | --- |
 | Superset | A query object compiled over a dataset or a semantic view, then cached | A chart whose SQL is determined by saved metrics |
-| Metabase | A visual query (MBQL) compiled to SQL, aimed at people who do not write SQL | A saved question. Row-level security and the heavier semantic layer sit in the paid edition |
+| Metabase | A visual query (MBQL) compiled to SQL, aimed at people who do not write SQL | A saved question. Row-level security and the heavier metric model sit in the paid edition |
 | Redash | The SQL text is the question | A query with parameters and a visualization |
 | pandas | A labeled table in memory, with alignment and group-by | A notebook cell. Excellent under a few million rows, the wrong place to scan a warehouse |
 | DuckDB | Vectorized columnar execution inside the process | SQL over Parquet, CSV, or a local file, with no server |
 | pandas-ai | The model writes pandas or SQL and that code is executed | A chat reply. Fast to demonstrate. The metric is whatever the model invented this turn. Development has stalled |
 | Vanna | Retrieve schema text and past question-SQL pairs, then generate SQL | A query grounded in examples. Accuracy depends on retrieval. The repository is archived |
-| WrenAI | A semantic model (metrics, relationships, synonyms) is written first. Text-to-SQL is only allowed to use it | A governed query. The model can be wrong about wording and still right about the metric |
+| WrenAI | Metrics, relationships, and synonyms are written first. Text-to-SQL can only use those | A query that follows the written metrics. The wording can be off and the metric can still be right |
 | DB-GPT | Several agents (an analyst, a schema specialist) cooperate inside a workflow | A checked query. More control, more machinery |
 | Lightdash | Metrics already live in dbt. The BI tool and the agent read that layer | An answer that matches what the warehouse team already defined |
 
-The failed or stalled conversational tools share one bet: the model can see the schema and will write a good query. The tools that are still moving share a different bet: someone writes the metric down, and the model is only allowed to choose among those metrics.
+The stalled chat tools assume a model can read the schema and write a good query. The projects that are still active usually have someone write the metric down first, and the model picks from those metrics.
 
-Superset spent a decade on the first half of that second bet (datasets, saved metrics, permissions, cache) and is now bolting on the agent. WrenAI started from the semantic model and is smaller because it does not carry a full chart platform. A new project can take the semantic boundary from WrenAI and the query-object-plus-cache path from Superset, and skip both codebases' bulk.
+Superset spent years on datasets, saved metrics, permissions, and cache, and is now adding a chat API. WrenAI started from the metric definitions and stayed smaller because it is not a full chart platform. The overlap worth keeping is a saved metric, a structured question, and a cache, without taking on either codebase.
 
 ## Benchmarks
 
@@ -217,7 +215,7 @@ A process-local result cache, the same idea as Superset's Redis data cache, serv
 
 A two-chart check confirmed the semantic-metric rule: both charts embedded the same `SUM(l_extendedprice * (1 - l_discount))` expression, and their totals agreed.
 
-### The pandas path, which is the wrong place to scan
+### pandas, after the detail rows are loaded
 
 The same questions were then answered the way a notebook or pandas-ai answers them: pull the detail columns into a DataFrame, then group.
 
@@ -231,88 +229,84 @@ Loading 6,001,215 lineitem rows (ship date, price, discount, ship mode, return f
 
 The top-10-nations chart is the join case. DuckDB joined four tables, filtered to 1995, grouped, and limited in **20 ms**, returning 10 rows. Building the already-filtered joined frame for pandas took **72 ms**, and the group-by on top of it took another **20 ms**. The SQL pushed the filter and the aggregation down together. The pandas version could only be that close because the extract had already thrown away every other year.
 
-This is the quantitative reason Superset aggregates in the engine and only then hands a small frame to pandas. A conversational tool that pulls the fact table into a dataframe, or that lets a model `read_csv` the raw extract, will be slower and will hit memory walls as soon as the table leaves laptop scale. The 1.2 GB frame was seven columns of one fact table at TPC-H SF1, which is a small warehouse.
+This is why Superset aggregates in the database and only then hands a small frame to pandas. Pulling the fact table into a dataframe, or having a model `read_csv` the raw extract, is slower and uses much more memory. The 1.2 GB frame was seven columns of one fact table at TPC-H SF1, which is a small warehouse.
 
-## Learnings to build with
+## What to take from this
 
-These are the decisions the research and the timings support. They are the brief for the data analyst project.
+### 1. Keep the question in the app. Let the database scan.
 
-### 1. Own the question. Rent the scan.
+Store metrics, dimensions, filters, charts, and permissions. DuckDB reads local files and Parquet. Another database can run the same SQL when the data is not local. The application process should not hold the fact table.
 
-The product stores metrics, dimensions, filters, charts, and permissions. DuckDB runs local files and Parquet. A warehouse adapter runs the same compiled SQL when the data is not local. The application process should never hold the fact table.
+DuckDB is the first engine. TPC-H SF1 was 305 ms and a KPI was 3 ms, with no server to run. ClickHouse, Postgres, and Snowflake can wait. Superset already isolates time-grain SQL per engine, which is the same split.
 
-The first engine is DuckDB. The benchmark is the reason: TPC-H SF1 in 305 ms, a KPI in 3 ms, no server to operate. ClickHouse, Postgres, and Snowflake can be later dialects, the way Superset's engine spec isolates time-grain SQL.
+### 2. Write each metric down once.
 
-### 2. A metric is a named expression, written before anyone asks a question.
+Every chart in the benchmark used one revenue expression. Superset does that with dataset metrics. WrenAI does it with a metric model. pandas-ai and archived Vanna do not.
 
-Every chart in the benchmark used one revenue expression. That is Superset's dataset metric and WrenAI's semantic model, and it is the piece pandas-ai and archived Vanna do not have.
+A metric needs a name, a SQL expression, the dimensions it may be grouped by, a format, and a short description with the words someone would actually say. Table relationships are written down too. A group-by outside that list is rejected.
 
-A metric needs a name, a SQL expression, a grain (which dimensions it is legal to group by), a format, and a one-line description with the synonyms an analyst would actually say. Relationships between tables are written down too. The compiler refuses a group-by that the grain does not allow.
+Changing the expression once changes every chart that uses the name.
 
-Changing the expression once changes every chart and every agent answer that names it.
+### 3. Callers pick metrics. They do not write the SQL.
 
-### 3. The agent may only call the compiler.
+The functions are `list_metrics`, `list_dimensions`, `ask`, and `explain`. `ask` fills a question: metric names, dimension names, filters, a time range, a limit. The compiler turns that into SQL. The caller sees the SQL and the result. It does not get a raw connection, and it does not invent a join that is not in the catalog.
 
-The agent tools are `list_metrics`, `list_dimensions`, `ask`, and `explain`. `ask` fills a query object: metric names, dimension names, filters, a time range, a limit. The compiler turns that into SQL. The agent sees the SQL and the result. It does not get a raw connection, and it does not get to invent a join that is not in the model.
+Superset's MCP service works this way, and WrenAI only lets text-to-SQL use the model that was written down. Row filters have to be applied while compiling, as `SqlaTable` does, so a prompt cannot drop them.
 
-This is Superset's MCP boundary plus WrenAI's constraint. It is also why row-level security has to be applied in the compiler, as `SqlaTable` does, so a prompt cannot talk the model out of it.
+### 4. Cache the question, not the clock time.
 
-### 4. Cache the logical question.
-
-Use Superset's cache-key rules from the start:
+Same rules as Superset:
 
 - Hash the metric names, dimensions, filters, and the relative time range.
 - Leave the resolved timestamps out of the key when the range is relative.
-- Leave "force refresh" out of the key. A nonce makes a forced reload compute once.
-- Sort any unordered extra parameters before hashing.
+- Leave "force refresh" out of the key. A nonce makes one forced reload compute, and the next read uses that result.
+- Sort extra parameters before hashing.
 
-At SF1 the uncached dashboard was 112 ms and the cached one was a memory read. Cache still matters because a real warehouse is slower than DuckDB on a laptop, and because ten people opening the same Monday dashboard should not run the scan ten times.
+At SF1 the uncached dashboard was 112 ms and the cached one was a memory read. A cache still matters when the warehouse is slower than DuckDB on a laptop, and when several people open the same dashboard.
 
-### 5. pandas is a post-processor.
+### 5. Use pandas after the aggregation.
 
-Pivot, percent of total, and resampling run on the aggregated frame. They do not run on the extract. The timings are the argument: a monthly chart was 6.5 ms in SQL and 206 ms in pandas after a 397 ms, 1.2 GB load. Superset already works this way. Several of the conversational libraries do not.
+Pivot, percent of total, and resampling run on the aggregated frame. They do not run on the extract. A monthly chart was 6.5 ms in SQL and 206 ms in pandas after a 397 ms, 1.2 GB load. Superset already works this way. Several of the chat libraries do not.
 
 ### 6. Show the SQL next to the number.
 
-Trust in this domain is the ability to read the query. Superset's SQL Lab and its chart "view query" action exist because analysts will not accept a black box. Every answer in the new product should carry the compiled SQL, the metric version, the row count, and the runtime. If the agent and the chart disagree, the SQL is the referee.
+Superset's SQL Lab and its chart "view query" action exist because people want to read the query. Each answer should include the compiled SQL, the metric version, the row count, and the runtime. If two callers disagree, the SQL is what you check.
 
-### 7. Version the query object, and keep the chart list small.
+### 7. Version the question, and keep the chart list small.
 
-Superset's `QueryObject` still accepts field names from early versions, and the semantic layer has to reject saved selections whose identity format expired. Start with an explicit version field.
+Superset's `QueryObject` still accepts field names from early versions, and the newer metric layer rejects saved selections whose format expired. Start with a version field.
 
-Ship a handful of charts that cover analyst work: one KPI, a time series, a breakdown bar, a table, a top-N. Superset's plugin gallery is a decade of visualization work and is not the hard part. The hard part is the compiler, the metric catalog, and the agent boundary. ECharts or a small Vega-Lite wrapper is enough for the picture.
+A few charts cover the usual work: one number, a time series, a breakdown bar, a table, a top-N. Superset's plugin list is a decade of chart code. The compiler and the metric catalog are the part that is hard to add later. ECharts or a small Vega-Lite wrapper is enough for the picture.
 
-### 8. Do not start from the Superset codebase.
+### 8. Do not fork Superset.
 
-Superset is the right teacher and the wrong skeleton. It is a Flask and React platform with a metadata migration history, a Celery deployment, and engine dialects for databases we will not support. The useful core is a few ideas, and they fit in a small service:
+Superset is a Flask and React app with a long migration history, a Celery deployment, and dialects for databases this project will not support. The useful part is small:
 
 ```
 files or warehouse
-  -> semantic catalog (metrics, dimensions, joins, synonyms)
-    -> query object (versioned)
-      -> SQL compiler (DuckDB dialect first)
-        -> engine
+  -> catalog (metrics, dimensions, joins, synonyms)
+    -> question (versioned)
+      -> SQL (DuckDB first)
+        -> database
           -> result cache
-            -> chart spec
+            -> chart
 ```
 
-The agent sits beside the chart editor. Both call the compiler. Neither talks to the engine directly.
+The page and any later caller both go through the compiler. Neither talks to the database directly.
 
-### A first version that would prove the design
+### A first version
 
-One local DuckDB file. A YAML semantic model with about five metrics on a real table the user already has (orders, events, or a CSV drop). A query object with metrics, dimensions, filters, time range, and limit. A compiler. A page with a question box, the compiled SQL, and three chart types. An agent that can only fill the query object from the catalog. A cache keyed the way Superset keys it. A test suite that includes:
+One local DuckDB file. A YAML catalog with about five metrics on a table that already exists (orders, events, or a CSV). A question with metrics, dimensions, filters, a time range, and a limit. A compiler. A page with the question, the SQL, and three chart types. A caller that can only fill the question from the catalog. A cache keyed the way Superset keys it. Tests for:
 
 - the cache-key cases already checked above
-- a metric used by two charts, with equal totals
-- a grain violation that the compiler rejects
-- a row-level filter that still appears in the SQL when the question tries to drop it
-- TPC-H SF1, or a smaller fixed dataset, as a regression bench so chart SQL cannot quietly get slower
-
-That is small enough to build, and it is the part of Superset, WrenAI, and DuckDB that the star counts and the timings say is worth owning.
+- one metric used by two charts, with the same total
+- a group-by the metric does not allow
+- a row filter that is still in the SQL when the question tries to drop it
+- TPC-H SF1, or a smaller fixed dataset, so a chart query cannot get slower without anyone noticing
 
 ## What this note does not claim
 
 - Superset's Python unit tests and frontend tests were not executed. They need the full application.
 - The chart timings are DuckDB running SQL of the shape Superset compiles. They do not include Flask, row-level security rendering, JSON serialization, or browser paint. Those add overhead on top of a scan that, at this scale, is already under 40 ms per chart.
 - Peer projects other than Superset were compared from their public descriptions and star counts, not from a full source read.
-- Stars measure attention. Metabase is easier for a non-SQL user. DuckDB is the better engine. WrenAI has the cleaner agent boundary. Superset is the project that combined exploration, a metric layer, and a chart platform long enough to become the default open-source answer, which is why its core is the one to study.
+- Stars measure attention. Metabase is easier if you do not want to write SQL. DuckDB is the better engine for a laptop. WrenAI is stricter about making a caller use saved metrics. Superset is the one that has exploration, saved metrics, and charts together, which is why its core is the one in this note.

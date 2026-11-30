@@ -1,4 +1,4 @@
-"""Versioned question against a semantic catalog."""
+"""A question against the catalog."""
 
 from __future__ import annotations
 

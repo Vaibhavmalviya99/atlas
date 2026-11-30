@@ -1,4 +1,4 @@
-"""Semantic catalog: metrics written down before anyone asks a question."""
+"""Tables, metrics, and row policies loaded from YAML."""
 
 from __future__ import annotations
 
@@ -72,7 +72,7 @@ class Join:
 
 @dataclass(frozen=True)
 class RowPolicy:
-    """A predicate the compiler must append. Questions cannot drop it."""
+    """A filter the compiler always adds. A question cannot turn it off."""
 
     name: str
     predicate: str
@@ -119,10 +119,9 @@ class Catalog:
         return self._synonyms.get(name)
 
     def resolve_metric(self, name: str) -> Metric:
-        """Return a metric by canonical name or synonym.
+        """Return a metric by its name or by a synonym.
 
-        Query objects keep canonical names. Synonyms are for a later ask-tool,
-        so a saved question does not change identity when wording changes.
+        Questions store the metric name. Synonyms are only a lookup.
         """
         if name in self._metrics:
             return self._metrics[name]

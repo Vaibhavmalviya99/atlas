@@ -1,43 +1,43 @@
-# Grizzly steps
+# Build order
 
-This is the sequence for building Grizzly. There are 6 steps. Nothing past step 6 is in scope.
+Six parts, each in its own commit. The notes from reading Superset and the other tools are in [`docs/data-analyst-research-learnings.md`](docs/data-analyst-research-learnings.md).
 
-The research note is in [`docs/data-analyst-research-learnings.md`](docs/data-analyst-research-learnings.md).
+## 1. Catalog and questions
 
-## Step 1 — Domain kernel
+Done.
 
-Written.
+A question names metrics and dimensions from a YAML catalog. The catalog has tables, dimensions, metrics, joins, and row policies. Each metric lists the dimensions it can be grouped or filtered by. The question has to be version 1. Unknown fields are rejected, including any field that would turn a row policy off. Grouping, filters, and the time range have to be allowed for every metric in the question.
 
-A question is a versioned object that names metrics and dimensions from a YAML catalog. The catalog holds tables, dimensions, metrics, joins, and row policies. A metric carries the grain it may be grouped or filtered by. A question with a missing version, an unknown version, or an unknown field is refused, including any field that would turn a row policy off. Group-by, filters, and the time-range dimension must sit inside every selected metric's grain. The cache key is a pure function: a relative time range ignores its resolved dates, absolute dates stay in the key, a forced refresh does not change the key, and an edit to an expression or a policy does.
+The cache key hashes the question and the catalog definitions that change the number. "Last 30 days" does not include the resolved dates. A fixed start and end does. A forced refresh does not change the key. Changing a metric expression or a policy does.
 
-No SQL is compiled or executed in this step.
+This part does not write or run SQL.
 
 Files: `src/grizzly/catalog.py`, `src/grizzly/query.py`, `src/grizzly/cachekey.py`, `src/grizzly/errors.py`, `examples/shop.yaml`, `tests/`.
 
-## Step 2 — SQL compiler
+## 2. SQL
 
-Turn one validated question into one DuckDB statement.
+Done.
 
-Metric expressions are copied in, so two questions that name `revenue` embed the same expression. Joins come only from catalog relationships the selected members need. Every row policy predicate is appended to the statement. Tests lock the SQL text. They still do not run it.
+One question becomes one DuckDB statement. The metric SQL is copied from the catalog, so two questions that ask for `revenue` contain the same expression. Joins come from the catalog, and only for tables the question or a row policy needs. Every row policy is added. Tests compare the SQL text. They do not run it.
 
-Written. Files: `src/grizzly/compile.py`, `tests/test_compile.py`.
+Files: `src/grizzly/compile.py`, `tests/test_compile.py`.
 
-## Step 3 — DuckDB execution
+## 3. Run the SQL
 
-Run the compiled statement on DuckDB against a small shop fixture checked into the repo. The result carries the SQL, the catalog version, the row count, and the runtime. A checked-in fixture keeps the suite small. TPC-H, if we run it, is an optional bench script and is not part of the suite.
+Run the statement on DuckDB against a small shop database in the repo. Return the SQL, the catalog version, the row count, and how long it took. TPC-H can be a separate bench script. It is not part of the tests.
 
-## Step 4 — Result cache
+## 4. Cache the result
 
-Cache the step 3 result under the step 1 key. The same question a second time does not scan again. The result says whether the cache hit. Aggregation stays in DuckDB.
+Save that result under the cache key. The same question a second time does not scan again. The result says whether it was cached. Grouping stays in DuckDB.
 
-## Step 5 — Analyst page
+## 5. Page
 
-One local process. The analyst chooses metrics, dimensions, a time range, and filters. The page shows the number, the compiled SQL, and four charts: a KPI, a time series, a breakdown, and a table.
+One local process. Pick metrics, dimensions, a time range, and filters. Show the number, the SQL, and four charts: a single number, a time series, a breakdown, and a table.
 
-## Step 6 — Agent boundary
+## 6. Asking from code
 
-Four tools: `list_metrics`, `list_dimensions`, `ask`, and `explain`. `ask` builds a query object and returns the step 4 result. No tool returns a database connection or accepts a raw SQL string.
+`list_metrics`, `list_dimensions`, `ask`, and `explain`. `ask` builds a question and returns the cached result. None of these return a database connection or take a raw SQL string.
 
-## Left out
+## Not in this project
 
-Chart plugin galleries, scheduled reports, a Celery fleet, accounts, and a matrix of warehouse dialects. Those are what make a full BI platform. Grizzly stays one notch under that.
+Chart plugins, scheduled reports, Celery workers, accounts, and a dialect for every warehouse.

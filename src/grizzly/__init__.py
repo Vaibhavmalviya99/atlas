@@ -1,4 +1,4 @@
-"""Semantic catalog, versioned questions, and DuckDB SQL for those questions."""
+"""Catalog, questions, cache keys, and DuckDB SQL."""
 
 from grizzly.cachekey import cache_key
 from grizzly.catalog import Catalog, load_catalog

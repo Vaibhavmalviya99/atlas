@@ -1,11 +1,8 @@
-"""Cache identity for a logical question.
+"""Hash of a question.
 
-The key follows the Superset rule the research settled on. A relative range
-such as ``last_30_days`` is part of the key, and the resolved timestamps are
-not, so the same Monday dashboard keeps one entry as the clock moves. Absolute
-bounds stay in the key because they are the question. ``force`` and
-``force_nonce`` decide whether to read the cache, so they are left out. Extra
-parameters are sorted because their order carries no meaning.
+``last_30_days`` is part of the hash. The resolved start and end are not.
+A fixed start and end are part of the hash. ``force`` and ``force_nonce``
+are not. Extra parameters are sorted first.
 """
 
 from __future__ import annotations

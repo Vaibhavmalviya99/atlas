@@ -1,4 +1,4 @@
-"""Failures a caller can catch without parsing message text."""
+"""Errors for a bad catalog or a bad question."""
 
 
 class GrizzlyError(Exception):
@@ -6,11 +6,11 @@ class GrizzlyError(Exception):
 
 
 class CatalogError(GrizzlyError):
-    """The semantic catalog itself is invalid."""
+    """The catalog file is invalid."""
 
 
 class QueryValidationError(GrizzlyError):
-    """A question does not match the catalog contract."""
+    """A question does not match the catalog."""
 
 
 class GrainError(QueryValidationError):

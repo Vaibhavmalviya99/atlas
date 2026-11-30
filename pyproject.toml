@@ -1,7 +1,7 @@
 [project]
 name = "grizzly"
 version = "0.1.0"
-description = "A semantic-layer data analyst, one notch under a full BI platform."
+description = "Ask questions against a YAML catalog of metrics and get DuckDB SQL."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

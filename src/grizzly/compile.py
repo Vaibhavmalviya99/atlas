@@ -1,9 +1,8 @@
-"""Turn a question into one DuckDB statement.
+"""Compile a question to one DuckDB statement.
 
-Metric expressions are copied from the catalog. Joins follow catalog
-relationships, and only tables the question or a row policy needs are
-included. Relative time stays as calendar expressions, so a resolved
-bound does not leak into the text. The statement is not executed.
+Metric SQL is copied from the catalog. Joins include only the tables the
+question or a row policy needs. A relative range is written with
+``current_date``, not the resolved dates. Nothing is executed.
 """
 
 from __future__ import annotations

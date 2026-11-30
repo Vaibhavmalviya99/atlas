@@ -1,23 +1,21 @@
 # Grizzly
 
-Grizzly is a semantic-layer data analyst, one notch under a platform like Apache Superset.
+Grizzly answers questions about a dataset. Metrics live in a YAML file. A question names those metrics, and Grizzly writes one DuckDB query.
 
-An analyst writes metrics down once. A question names those metrics. Grizzly checks the grain and compiles one DuckDB statement. Running that statement, caching the result, and showing the SQL next to the number come next. An agent, when it arrives, fills the same question. It does not get its own connection to the data.
+It checks that a metric is only grouped or filtered by the dimensions that metric allows. Row policies from the catalog, such as a tenant filter, are always included. The query is not run yet.
 
-The research behind those choices is in [`docs/data-analyst-research-learnings.md`](docs/data-analyst-research-learnings.md). The build sequence is in [`STEPS.md`](STEPS.md). [`BUILD_PLAN.md`](BUILD_PLAN.md) is the same plan with the design notes.
+The reading behind this is in [`docs/data-analyst-research-learnings.md`](docs/data-analyst-research-learnings.md). The build order is in [`STEPS.md`](STEPS.md). [`BUILD_PLAN.md`](BUILD_PLAN.md) has the same list with the rules written out.
 
-## What works now
-
-The catalog, the versioned question, grain checks, and cache identity are in place. A question compiles to one DuckDB statement. Nothing executes yet.
+## Setup
 
 ```bash
 uv sync --extra dev
 uv run pytest
 ```
 
-## Asking a question
+## Example
 
-`examples/shop.yaml` is a shop catalog: orders, customers, four metrics, and one tenant policy.
+`examples/shop.yaml` is a small shop: orders, customers, four metrics, and a tenant policy.
 
 ```python
 from grizzly import cache_key, compile_query, load_catalog
@@ -40,4 +38,6 @@ sql = compile_query(question, catalog)
 key = cache_key(question, catalog)
 ```
 
-`revenue` on a second question resolves to the same expression, and both statements inline it. Grouping average order value by nation is refused, because nation is outside that metric's grain. A payload that tries to turn row policies off is refused. The resolved dates on a relative range do not change `key` or `sql`.
+`revenue` is the same SQL expression on every question that asks for it. Average order value cannot be grouped by nation. A question cannot turn the tenant policy off. For "last 30 days", the start and end dates do not change `key` or `sql`.
+
+Running the query, saving the result, and a page that shows the SQL next to the number are still to do.
